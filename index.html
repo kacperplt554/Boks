@@ -52,6 +52,9 @@ const NAT=[['🇵🇱','Polska','Kacper Marek Damian Bartek Rafał Mateusz Łuka
 const ST=['Puncher','Technik','Twardziel'],key=f=>Math.min(f.a,f.b)+'-'+Math.max(f.a,f.b),isRiv=f=>S.riv.includes(key(f));
 const fl=b=>NAT[b.nat][0],pick=s=>{const a=s.split(' ');return a[R(0,a.length-1)]};
 let edit=0,wt=0;
+const nm=(id,n)=>(by(id)||S.free.find(x=>x.id==id))?.n||n;
+function belt(w,win,los){const L=S.belts[w],r=L[0],open=r&&r.end==null;if(open&&r.id==win.id){r.def.push({w:S.week,vs:los.id,n:los.n});return}if(open){r.end=S.week;r.lost=win.id;r.ln=win.n}L.unshift({id:win.id,n:win.n,from:S.week,over:los.id,on:los.n,def:[]})}
+function beltView(){return`<h2>Historia pasów</h2><div style="display:flex;gap:6px;margin-bottom:8px">${W.map((w,i)=>`<button style="flex:1" class="${i==wt?'go':''}" data-a="wt" data-v="${i}" aria-pressed="${i==wt}">${w}</button>`).join('')}</div>`+(S.belts[wt].map(r=>`<div class="c"><b>🏆 ${nm(r.id,r.n)}</b><br><small>${r.from?'Od tygodnia '+r.from:'Mistrz od wcześniej'}${r.end?' do tygodnia '+r.end:' · obecny mistrz'}<br>${r.over?'Zdobył pas, pokonując: '+nm(r.over,r.on):''}</small>${r.def.map(d=>`<div>🛡️ Tydz. ${d.w}: utrzymał pas, ${d.draw?'remis z':'wygrana z'} ${nm(d.vs,d.n)}</div>`).join('')}${r.lost?`<div>❌ Tydz. ${r.end}: pas odebrał ${nm(r.lost,r.ln)}</div>`:''}${r.vac?`<div>⚪ Tydz. ${r.end}: wakat po wygaśnięciu kontraktu</div>`:''}</div>`).join('')||'<div class="c"><small>Pas w tej wadze nie miał jeszcze mistrza.</small></div>')}
 const fv=f=>{const a=by(f.a),b=by(f.b);return(a.pop+b.pop)*(1-Math.abs(a.s-b.s)/100)*(f.title?1.6:1)*(isRiv(f)?1.4:1)};
 const isTitle=(a,b)=>S.champ[a.w]==a.id||S.champ[a.w]==b.id;
 function rivals(){const l=S.riv.map(k=>{const[a,b]=k.split('-').map(by);return a&&b&&{k,a,b,v:fv({a:a.id,b:b.id,title:isTitle(a,b)})}}).filter(Boolean).sort((x,y)=>y.v-x.v);
@@ -66,11 +69,11 @@ const R=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const zl=x=>Math.round(x).toLocaleString('pl-PL')+' zł';
 const cl=(x,a=1,b=99)=>Math.max(a,Math.min(b,x));
 function boxer(w,from){const s=cl(R(35,82)+S.up[3]*4,1,95);const nat=from??R(0,NAT.length-1);return{st:R(0,2),id:S.next++,nat,n:pick(NAT[nat][2])+' '+pick(NAT[nat][3]),w,s,pop:cl(s-R(10,35),3),age:R(19,34),W:0,L:0,D:0,pay:0,left:0,hurt:0}}
-function fresh(){S={next:1,week:1,cash:250000,rep:10,fans:1000,list:[],free:[],card:[],champ:[null,null,null],sp:[],promo:[],venue:0,price:60,tv:1,loan:0,up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[]};
+function fresh(){S={next:1,week:1,cash:250000,rep:10,fans:1000,list:[],free:[],card:[],champ:[null,null,null],sp:[],promo:[],venue:0,price:60,tv:1,loan:0,up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]]};
 for(let w=0;w<3;w++){for(let i=0;i<2;i++){const b=boxer(w);b.pay=fair(b);b.left=3;S.list.push(b)}for(let i=0;i<3;i++)S.free.push(boxer(w))}}
 function fair(b){return Math.round((b.s*b.s*1.2+b.pop*b.pop*4)/500)*500+1000}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)fresh();S=Object.assign({up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[]},S);[...S.list,...S.free].forEach(b=>{b.st??=b.id%3;if(b.nat==null){const i=NAT.findIndex(x=>x[3].split(' ').includes(b.n.split(' ').pop()));b.nat=i<0?0:i}const [f,l]=b.n.split(' '),x=NAT[b.nat];if(!b.own&&'Kacper Marek Damian Igor Oskar Bartek Rafał Iwan Diego Tyrone Kenji Luca Omar Sven'.split(' ').includes(f)&&'Młot Wilczek Zawada Sowa Kruk Bąk Petrenko Vargas Cole Mori Ferro Haddad Berg Grom'.split(' ').includes(l))b.n=(x[2].split(' ').includes(f)?f:pick(x[2]))+' '+(x[3].split(' ').includes(l)?l:pick(x[3]))});save()}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)fresh();S=Object.assign({up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]]},S);S.champ.forEach((id,w)=>{const b=id&&by(id);if(b&&!S.belts[w].length)S.belts[w].push({id,n:b.n,def:[]})});[...S.list,...S.free].forEach(b=>{b.st??=b.id%3;if(b.nat==null){const i=NAT.findIndex(x=>x[3].split(' ').includes(b.n.split(' ').pop()));b.nat=i<0?0:i}const [f,l]=b.n.split(' '),x=NAT[b.nat];if(!b.own&&'Kacper Marek Damian Igor Oskar Bartek Rafał Iwan Diego Tyrone Kenji Luca Omar Sven'.split(' ').includes(f)&&'Młot Wilczek Zawada Sowa Kruk Bąk Petrenko Vargas Cole Mori Ferro Haddad Berg Grom'.split(' ').includes(l))b.n=(x[2].split(' ').includes(f)?f:pick(x[2]))+' '+(x[3].split(' ').includes(l)?l:pick(x[3]))});save()}
 const by=id=>S.list.find(b=>b.id==id);
 const rec=b=>b.W+'-'+b.L+'-'+b.D;
 const info=b=>`${edit==b.id?`<input id="nm" maxlength="30" aria-label="Nazwa boksera" value="${b.n}">${btn('save',b.id,'Zapisz nazwę','go')}`:`<div class="row"><span>${fl(b)} <b>${b.n}</b>${S.champ[b.w]==b.id?' 🏆':''}</span>${btn('ren',b.id,'✏️ Zmień')}</div>`}<small>${NAT[b.nat][1]}, ${W[b.w]}, ${ST[b.st]}, ${b.age} lat, bilans ${rec(b)}<br>Umiejętności ${b.s}, popularność ${b.pop}</small>`;
@@ -86,11 +89,11 @@ return{seats,tickets:seats*S.price,tv,merch:seats*12}}
 
 function gala(){const c=cost(),f=forecast(),h=hype();let out='',drama=0;
 S.card.forEach(x=>{const a=by(x.a),b=by(x.b);const adv=(p,q)=>(p.st-q.st+3)%3==1?6:0,pa=a.s+adv(a,b)+R(-18,18),pb=b.s+adv(b,a)+R(-18,18),d=pa-pb;
-let txt;if(Math.abs(d)<3){a.D++;b.D++;txt=`${a.n} i ${b.n}: remis`;drama+=2}else{const win=d>0?a:b,los=d>0?b:a,ko=Math.abs(d)>16||Math.random()<(win.st==0?.35:.1);
+let txt;if(Math.abs(d)<3){a.D++;b.D++;txt=`${a.n} i ${b.n}: remis`;if(x.title&&S.champ[a.w]){const o=S.champ[a.w]==a.id?b:a,r=S.belts[a.w][0];if(r)r.def.push({w:S.week,vs:o.id,n:o.n,draw:1});txt+=' 🏆 Mistrz zachował pas'}drama+=2}else{const win=d>0?a:b,los=d>0?b:a,ko=Math.abs(d)>16||Math.random()<(win.st==0?.35:.1);
 win.W++;los.L++;win.pop=cl(win.pop+R(3,7)+(ko?3:0));los.pop=cl(los.pop-R(0,4));win.s=cl(win.s+R(0,3));
 txt=`<b>${win.n}</b> pokonał: ${los.n} (${ko?'KO w '+R(1,12)+'. rundzie':'na punkty'})`;drama+=ko?3:1;
 if(ko&&Math.random()<.6)los.hurt=Math.max(1,R(3,8)-S.up[1]);
-if(x.title){S.champ[a.w]=win.id;txt+=' 🏆 Nowy lub obroniony tytuł'}}
+if(x.title){belt(a.w,win,los);S.champ[a.w]=win.id;txt+=' 🏆 Nowy lub obroniony tytuł'}}
 if(Math.abs(d)<8&&!isRiv(x)){S.riv.push(key(x));txt+=' 🔥 Rodzi się rywalizacja'}
 S.res[key(x)]={w:S.week,win:Math.abs(d)<3?0:(d>0?a:b).id};
 [a,b].forEach(q=>{q.left--;q.hurt=Math.max(q.hurt,R(2,3))});out+=`<p>${txt}</p>`});
@@ -106,7 +109,7 @@ function week(){S.week++;let inc=0;S.sp.forEach(s=>{inc+=SP[s.i][2];s.t--});S.sp
 const costs=5000+S.list.length*600+S.up.reduce((a,b)=>a+b,0)*1500+Math.round(S.loan*.02);if(S.ev===null&&Math.random()<.35)S.ev=R(0,EV.length-1);S.cash+=inc-costs;
 S.list.forEach(b=>{if(b.hurt)b.hurt--;if(S.week%52==0){b.age++;if(b.age>33)b.s=cl(b.s-R(1,5))}});
 S.list.forEach(b=>{if(S.renew&&b.left<=0){const c=fair(b);if(S.cash>=c){S.cash-=c;b.pay=c;b.left=3;msg+=b.n+': kontrakt odnowiony (−'+zl(c)+'). '}}});
-S.list.filter(b=>b.left<=0).forEach(b=>{b.left=0;S.list.splice(S.list.indexOf(b),1);S.free.unshift(b);if(S.champ[b.w]==b.id)S.champ[b.w]=null;msg+=b.n+': kontrakt wygasł. '});
+S.list.filter(b=>b.left<=0).forEach(b=>{b.left=0;S.list.splice(S.list.indexOf(b),1);S.free.unshift(b);if(S.champ[b.w]==b.id){const r=S.belts[b.w][0];if(r&&r.end==null){r.end=S.week;r.vac=1}S.champ[b.w]=null}msg+=b.n+': kontrakt wygasł. '});
 if(Math.random()<.5){S.free.push(boxer(R(0,2)));if(S.free.length>12)S.free.shift()}
 msg+=`Tydzień ${S.week}: sponsorzy +${zl(inc)}, koszty −${zl(costs)}.`;save()}
 
@@ -122,6 +125,7 @@ sign:id=>sign(+id,+$('m'+id).value,+$('k'+id).value),
 add:()=>{const a=by($('fa').value),b=by($('fb').value);if(!a||!b||a==b||a.w!=b.w)return msg='Wybierz dwóch różnych zawodników z tej samej wagi.';
 if(S.card.length>=6)return msg='Gala mieści najwyżej 6 walk.';
 const t=$('ft').checked;if(t&&S.champ[a.w]&&S.champ[a.w]!=a.id&&S.champ[a.w]!=b.id)return msg='W walce o tytuł musi wystąpić mistrz.';
+if(t&&S.card.some(f=>f.title&&by(f.a).w==a.w))return msg='Na jednej gali może być jedna walka o pas w danej wadze.';
 S.card.push({a:a.id,b:b.id,title:t})},
 del:i=>S.card.splice(i,1),
 promo:i=>{i=+i;const k=S.promo.indexOf(i);k<0?S.promo.push(i):S.promo.splice(k,1)},
@@ -161,7 +165,7 @@ ${S.card.map((x,i)=>{const a=by(x.a),b=by(x.b);return`<div class="c vs"><div>${f
 <h2>Wolni zawodnicy</h2><div class="c">Skaut szuka w kraju<select id="sc">${NAT.map((n,i)=>`<option value="${i}" ${i==S.scout?'selected':''}>${n[0]} ${n[1]}</option>`).join('')}</select>${btn('scout',0,'Wyślij skauta (20 000 zł)')}<br><small>Style: Puncher bije Twardziela, Twardziel Technika, Technik Punchera.</small></div>${byW(S.free.filter(b=>b.w==wt),b=>`<div class="c">${info(b)}${offer(b)}</div>`)}`,
 ()=>`<h2>Sponsorzy</h2>${SP.map((s,i)=>{const on=S.sp.find(x=>x.i==i);return`<div class="c row"><span><b>${s[0]}</b><br><small>${zl(s[2])} tygodniowo przez ${s[3]} tyg., wymagany prestiż ${s[1]}</small></span>${btn('sp',i,on?'Jeszcze '+on.t+' tyg.':'Podpisz','',on||S.rep<s[1])}</div>`}).join('')}
 <h2>Bank</h2><div class="c">Dług: ${zl(S.loan)}<br><small>Odsetki 2% tygodniowo</small><br>${btn('loan',0,'Weź 50 000 zł')} ${btn('pay',0,'Spłać 50 000 zł')}</div>`,
-()=>`<h2>Ranking gal</h2><div class="c">${S.top.map((g,i)=>`<div class="row"><span>${['🥇','🥈','🥉'][i]||i+1+'.'} ${NAT[g.c][0]} <b>${g.t}</b><br><small>Tydz. ${g.w}, ${g.v} widzów, wynik ${zl(g.p)}</small></span><b>${g.s}/100</b></div>`).join('')||'<small>Zorganizuj galę, a trafi do rankingu.</small>'}</div>${W.map((w,i)=>`<h2>Waga ${w.toLowerCase()}</h2><div class="c">${ranking(i).map((b,k)=>`<div class="row"><span>${k+1}. ${fl(b)} ${b.n}${S.champ[i]==b.id?' 🏆':''}</span><small>${rec(b)}</small></div>`).join('')||'Podpisz zawodników w tej wadze.'}</div>`).join('')}${btn('reset',0,ask?'Na pewno? Kasuje zapis':'Zacznij od nowa')}`,
+()=>beltView()+`<h2>Ranking gal</h2><div class="c">${S.top.map((g,i)=>`<div class="row"><span>${['🥇','🥈','🥉'][i]||i+1+'.'} ${NAT[g.c][0]} <b>${g.t}</b><br><small>Tydz. ${g.w}, ${g.v} widzów, wynik ${zl(g.p)}</small></span><b>${g.s}/100</b></div>`).join('')||'<small>Zorganizuj galę, a trafi do rankingu.</small>'}</div>${W.map((w,i)=>`<h2>Waga ${w.toLowerCase()}</h2><div class="c">${ranking(i).map((b,k)=>`<div class="row"><span>${k+1}. ${fl(b)} ${b.n}${S.champ[i]==b.id?' 🏆':''}</span><small>${rec(b)}</small></div>`).join('')||'Podpisz zawodników w tej wadze.'}</div>`).join('')}${btn('reset',0,ask?'Na pewno? Kasuje zapis':'Zacznij od nowa')}`,
 ()=>`<h2>Rozbudowa</h2>${UP.map((u,i)=>`<div class="c row"><span><b>${u[0]}</b>, poziom ${S.up[i]}/3<br><small>${u[1]}. Utrzymanie 1 500 zł/tydz. za poziom</small></span>${btn('up',i,S.up[i]>=3?'Max':zl(u[2]*(S.up[i]+1)),'',S.up[i]>=3||S.cash<u[2]*(S.up[i]+1))}</div>`).join('')}
 <h2>Cele</h2><div class="c">${GO.map((g,i)=>`<div class="row"><span>${S.done.includes(i)?'✅':'⬜'} ${g[0]}</span><small>${zl(g[2])}</small></div>`).join('')}</div>
 <h2>Historia gal</h2><div class="c">${S.hist.map(h=>`<div class="row"><span>Tydz. ${h.w}, ${h.v} widzów</span><b>${zl(h.p)}</b></div>`).join('')||'Zorganizuj pierwszą galę, a pojawi się tutaj.'}</div>`
