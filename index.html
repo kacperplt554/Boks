@@ -32,8 +32,9 @@ select,input{width:100%;margin:3px 0 8px}
 .vs b{font-weight:800;font-size:18px;overflow-wrap:anywhere}
 small{font-size:15px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--gold)}
-nav button{flex:1;border:0;padding:10px 2px;font-size:14px}
+nav button{flex:1;border:0;padding:10px 0;font-size:12px;min-width:0}
 nav button.on{background:var(--blue);color:#fff}
+.ln{opacity:0;animation:in .4s forwards;margin:6px 0}@keyframes in{to{opacity:1}}@media(prefers-reduced-motion:reduce){.ln{opacity:1;animation:none}}
 </style>
 </head>
 <body>
@@ -44,10 +45,10 @@ nav button.on{background:var(--blue);color:#fff}
 const W=['Lekka','Średnia','Ciężka'];
 const IM=['Kacper','Marek','Damian','Igor','Oskar','Bartek','Rafał','Iwan','Diego','Tyrone','Kenji','Luca','Omar','Sven'];
 const NA=['Młot','Wilczek','Zawada','Sowa','Kruk','Bąk','Petrenko','Vargas','Cole','Mori','Ferro','Haddad','Berg','Grom'];
-const V=[['Hala sportowa',800,8000],['Arena miejska',4000,45000],['Wielka arena',15000,180000],['Stadion',55000,800000]];
+const V=[['Hala sportowa',800,10000],['Arena miejska',4000,60000],['Wielka arena',15000,240000],['Stadion',55000,1000000]];
 const P=[['Media społecznościowe',4000,.15],['Plakaty i billboardy',15000,.25],['Konferencja i ważenie',9000,.18],['Spot w telewizji',60000,.55],['Influencerzy',30000,.35]];
-const TV=[['Bez transmisji',0,0],['Stream internetowy',0,8000],['Telewizja sportowa',30,60000],['Pay-per-view',60,0]];
-const SP=[['Sklep ze sprzętem „Gong”',0,3000,10],['Napój „Dynamit”',25,9000,10],['Bukmacher „Narożnik”',45,22000,12],['Marka aut „Vortex”',70,60000,12]];
+const TV=[['Bez transmisji',0,0],['Stream internetowy',0,5000],['Telewizja sportowa',30,35000],['Pay-per-view',60,0]];
+const SP=[['Sklep ze sprzętem „Gong”',0,2000,10],['Napój „Dynamit”',25,6000,10],['Bukmacher „Narożnik”',45,14000,12],['Marka aut „Vortex”',70,35000,12]];
 const KEY='federacjaBoks1';
 const NAT=[['🇵🇱','Polska','Kacper Marek Damian Bartek Rafał Mateusz Łukasz Kamil','Wilczek Zawada Sowa Kruk Nowak Mazur Wójcik Kaczmarek'],['🇺🇸','USA','Tyrone Marcus Jake Andre Darnell Cody Trevor Malik','Cole Brooks Hayes Carter Johnson Williams Parker Reed'],['🇲🇽','Meksyk','Diego Javier Raúl Mateo Alejandro Emiliano Héctor Julio','Vargas Ortega Salas Cruz Hernández García Ramírez Morales'],['🇬🇧','Wielka Brytania','Liam Harry Callum Reece Oliver Alfie Connor Lewis','Hughes Bennett Walsh Price Smith Taylor Evans Wood'],['🇺🇦','Ukraina','Iwan Taras Andrij Maksym Ołeksandr Bohdan Dmytro Jurij','Petrenko Bondar Szewczuk Melnyk Kowalenko Tkaczenko Krawczenko Łysenko'],['🇯🇵','Japonia','Kenji Ryo Haruto Daiki Takumi Sota Naoki Yuto','Mori Sato Ueda Kato Tanaka Suzuki Yamamoto Nakamura'],['🇨🇺','Kuba','Yoel Lázaro Erislandy Osvaldo Yordenis Andy Robeisy Julio','Rojas Pérez Despaigne Iglesias Gamboa Álvarez Ramírez Savón'],['🇩🇪','Niemcy','Sven Lukas Felix Jonas Maximilian Tobias Florian Niklas','Berg Vogel Krause Stein Müller Schneider Fischer Wagner'],['🇫🇷','Francja','Hugo Mathis Enzo Théo Yanis Lucas','Moreau Laurent Girard Mercier Dubois Lambert'],['🇮🇹','Włochy','Luca Marco Matteo Giovanni Alessio Dario','Ferrari Russo Bianchi Romano Ricci Greco'],['🇧🇷','Brazylia','João Thiago Rafael Bruno Caio Vinícius','Silva Santos Oliveira Souza Pereira Costa'],['🇰🇿','Kazachstan','Nursultan Aibek Daniyar Yerlan Askar Timur','Akhmetov Suleimenov Omarov Kassymov Zhakupov Nurlanov'],['🇵🇭','Filipiny','Jomar Rodel Arnel Jayson Marlon Rey','Reyes Bautista Mendoza Villanueva Aquino Ramos'],['🇦🇷','Argentyna','Facundo Lautaro Nahuel Ezequiel Gonzalo Brian','Gómez Fernández Díaz Romero Sosa Acosta'],['🇮🇪','Irlandia','Conor Seán Cillian Declan Niall Padraig','Murphy Kelly Byrne Ryan Doyle Gallagher'],['🇳🇬','Nigeria','Chidi Emeka Tunde Obinna Segun Ifeanyi','Okafor Adeyemi Balogun Eze Okonkwo Adebayo'],['🇷🇺','Rosja','Aleksiej Dmitrij Siergiej Nikita Artiom Rusłan','Iwanow Smirnow Kuzniecow Popow Sokołow Wołkow']];
 const body=w=>({cm:[165,173,183][w]+R(0,[13,15,18][w]),kg:w==0?R(58,61):w==1?R(70,73):R(92,115)});
@@ -57,7 +58,13 @@ const contenders=w=>S.list.filter(b=>b.w==w&&S.champ[w]!=b.id).sort((a,b)=>merit
 function tips(w){const c=S.champ[w]&&by(S.champ[w]),l=contenders(w).slice(0,3);return`<h2>Kto zasługuje na walkę o pas?</h2><div class="c">${c?'Mistrz: <b>'+c.n+'</b>':'Pas jest wolny, powinni o niego walczyć dwaj najlepsi.'}${l.map((b,i)=>`<p><b>${i+1}. ${fl(b)} ${b.n}</b>: ${merit(b)} pkt<br><small>Bilans ${rec(b)}, KO ${b.ko||0}, seria wygranych ${b.streak||0}, ${b.age} lat, umiejętności ${b.s}${b.hurt?'. 🩹 Gotowy za '+b.hurt+' tyg.':''}${lostShot(b).pen?'<br>⬇️ Niedawno przegrał walkę o pas (tydz. '+lostShot(b).t+'): −'+lostShot(b).pen+' pkt':''}</small></p>`).join('')||'<p>Brak pretendentów w tej wadze.</p>'}${btn('tip',w,'Dodaj walkę o pas do gali','go')}<br><small>Punkty: wygrane, KO i seria dodają, porażki i wiek powyżej 32 lat odejmują. Liczą się też umiejętności i popularność. Świeża przegrana walka o pas odejmuje 30, 20 lub 10 pkt i przestaje się liczyć po 12 tygodniach.</small></div>`}
 const ST=['Puncher','Technik','Twardziel'],key=f=>Math.min(f.a,f.b)+'-'+Math.max(f.a,f.b),isRiv=f=>S.riv.includes(key(f));
 const fl=b=>NAT[b.nat][0],pick=s=>{const a=s.split(' ');return a[R(0,a.length-1)]};
-let edit=0,wt=0,sub=0;
+let edit=0,wt=0,sub=0,show=null;
+function career(s,age){const n=Math.max(0,(age-21)*R(1,2)+R(-1,2)),rate=cl((s-20)/70,.2,.92),D=R(0,Math.min(2,Math.floor(n/6))),win=Math.round((n-D)*rate);return{age,W:win,L:n-D-win,D,ko:R(0,Math.floor(win*.6))}}
+function fillStars(){S.stars??=[];W.forEach((_,w)=>{while(S.stars.filter(b=>b.w==w).length<4)S.stars.push(star(w))});S.starsV=2}
+const wbar=arr=>`<div style="position:sticky;top:env(safe-area-inset-top,0px);display:flex;gap:6px;background:var(--bg);padding:8px 0;z-index:2">${W.map((w,i)=>`<button style="flex:1" class="${i==wt?'go':''}" data-a="wt" data-v="${i}" aria-pressed="${i==wt}">${w} (${arr.filter(b=>b.w==i).length})</button>`).join('')}</div>`;
+function star(w){const b=boxer(w),win=R(14,30);return Object.assign(b,{star:1,s:R(85,96),pop:R(75,95),age:R(26,33),W:win,L:R(0,2),D:R(0,2),ko:R(6,Math.floor(win*.8)),streak:R(2,8)})}
+const HIT=['trafia mocnym prawym','spycha rywala do narożnika','punktuje lewym prostym','zasypuje rywala serią','kontruje czysto na szczękę','mocno obija korpus'];
+function fightView(){const g=show.list[show.i],n=show.list.length,last=show.i==n-1;return`<h2>${last?'Walka wieczoru':'Walka '+(show.i+1)+' z '+n}</h2><div class="c vs"><div>${g.a}</div><div>${g.title?'🏆':'vs'}</div><div>${g.b}</div></div><div class="c" aria-live="polite">${g.lines.map((l,i)=>`<p class="ln" style="animation-delay:${i*.9}s">${l}</p>`).join('')}</div>${btn('next',0,last?'Zobacz raport z gali':'Następna walka','go')} ${last?'':btn('skip',0,'Pomiń do raportu')}`}
 function duel(a,b){const f={a:a.id,b:b.id},h=S.h2h[key(f)];if(!h)return'Pierwsza walka tych zawodników.';const x=h[a.id]||0,y=h[b.id]||0;return(isRiv(f)?'🔥 <b>Kontynuacja rywalizacji.</b> ':'Spotkali się już wcześniej. ')+'Liczba walk między nimi: '+(x+y+h.d)+'. Wygrane: '+a.n+' '+x+', '+b.n+' '+y+', remisy '+h.d+'.'}
 function showPv(){const p=$('pv');if(!p)return;const a=by($('fa').value),b=by($('fb').value);p.innerHTML=a&&b&&a!=b?(a.w==b.w?duel(a,b):'To różne kategorie wagowe.'):'Wybierz dwóch różnych zawodników.'}
 const nm=(id,n)=>(by(id)||S.free.find(x=>x.id==id))?.n||n;
@@ -76,47 +83,50 @@ let S,tab=0,msg='',report='',ask=false;
 const R=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const zl=x=>Math.round(x).toLocaleString('pl-PL')+' zł';
 const cl=(x,a=1,b=99)=>Math.max(a,Math.min(b,x));
-function boxer(w,from){const s=cl(R(35,82)+S.up[3]*4,1,95);const nat=from??R(0,NAT.length-1);return{st:R(0,2),...body(w),id:S.next++,nat,n:pick(NAT[nat][2])+' '+pick(NAT[nat][3]),w,s,pop:cl(s-R(10,35),3),age:R(19,34),W:0,L:0,D:0,pay:0,left:0,hurt:0}}
-function fresh(){S={next:1,week:1,cash:250000,rep:10,fans:1000,list:[],free:[],card:[],champ:[null,null,null],sp:[],promo:[],venue:0,price:60,tv:1,loan:0,up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]],h2h:{}};
-for(let w=0;w<3;w++){for(let i=0;i<2;i++){const b=boxer(w);b.pay=fair(b);b.left=3;S.list.push(b)}for(let i=0;i<3;i++)S.free.push(boxer(w))}}
-function fair(b){return Math.round((b.s*b.s*1.2+b.pop*b.pop*4)/500)*500+1000}
+function boxer(w,from){const s=cl(R(35,82)+S.up[3]*4,1,95);const nat=from??R(0,NAT.length-1);return{st:R(0,2),...body(w),id:S.next++,nat,n:pick(NAT[nat][2])+' '+pick(NAT[nat][3]),w,s,pop:cl(s-R(10,35),3),...career(s,R(19,34)),pay:0,left:0,hurt:0}}
+function fresh(){S={next:1,week:1,cash:250000,rep:10,fans:1000,list:[],free:[],card:[],champ:[null,null,null],sp:[],promo:[],venue:0,price:100,tv:1,loan:0,up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]],h2h:{},recV:1};
+for(let w=0;w<3;w++){for(let i=0;i<2;i++){const b=boxer(w);b.pay=fair(b);b.left=3;S.list.push(b)}for(let i=0;i<3;i++)S.free.push(boxer(w))}fillStars()}
+function fair(b){return(Math.round((b.s*b.s*.8+b.pop*b.pop*2.5)/500)*500+1000)*(b.star?2:1)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)fresh();S=Object.assign({up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]],h2h:{}},S);Object.entries(S.res).forEach(([k,r])=>{S.h2h[k]??=r.win?{d:0,[r.win]:1}:{d:1}});S.champ.forEach((id,w)=>{const b=id&&by(id);if(b&&!S.belts[w].length)S.belts[w].push({id,n:b.n,def:[]})});[...S.list,...S.free].forEach(b=>{b.st??=b.id%3;if(!b.cm)Object.assign(b,body(b.w));if(b.nat==null){const i=NAT.findIndex(x=>x[3].split(' ').includes(b.n.split(' ').pop()));b.nat=i<0?0:i}const [f,l]=b.n.split(' '),x=NAT[b.nat];if(!b.own&&'Kacper Marek Damian Igor Oskar Bartek Rafał Iwan Diego Tyrone Kenji Luca Omar Sven'.split(' ').includes(f)&&'Młot Wilczek Zawada Sowa Kruk Bąk Petrenko Vargas Cole Mori Ferro Haddad Berg Grom'.split(' ').includes(l))b.n=(x[2].split(' ').includes(f)?f:pick(x[2]))+' '+(x[3].split(' ').includes(l)?l:pick(x[3]))});save()}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)fresh();S=Object.assign({up:[0,0,0,0],hist:[],done:[],ev:null,riv:[],host:0,res:{},top:[],belts:[[],[],[]],h2h:{}},S);Object.entries(S.res).forEach(([k,r])=>{S.h2h[k]??=r.win?{d:0,[r.win]:1}:{d:1}});S.champ.forEach((id,w)=>{const b=id&&by(id);if(b&&!S.belts[w].length)S.belts[w].push({id,n:b.n,def:[]})});[...S.list,...S.free].forEach(b=>{b.st??=b.id%3;if(!b.cm)Object.assign(b,body(b.w));if(b.nat==null){const i=NAT.findIndex(x=>x[3].split(' ').includes(b.n.split(' ').pop()));b.nat=i<0?0:i}const [f,l]=b.n.split(' '),x=NAT[b.nat];if(!b.own&&'Kacper Marek Damian Igor Oskar Bartek Rafał Iwan Diego Tyrone Kenji Luca Omar Sven'.split(' ').includes(f)&&'Młot Wilczek Zawada Sowa Kruk Bąk Petrenko Vargas Cole Mori Ferro Haddad Berg Grom'.split(' ').includes(l))b.n=(x[2].split(' ').includes(f)?f:pick(x[2]))+' '+(x[3].split(' ').includes(l)?l:pick(x[3]))});if(S.starsV!=2)fillStars();if(!S.recV){[...S.list,...S.free].forEach(b=>{if(!b.star&&b.W+b.L+b.D<4){const c=career(b.s,b.age);b.W+=c.W;b.L+=c.L;b.D+=c.D;b.ko=(b.ko||0)+c.ko}});S.recV=1}save()}
 const by=id=>S.list.find(b=>b.id==id);
 const rec=b=>b.W+'-'+b.L+'-'+b.D;
-const info=b=>`${edit==b.id?`<input id="nm" maxlength="30" aria-label="Nazwa boksera" value="${b.n}">${btn('save',b.id,'Zapisz nazwę','go')}`:`<div class="row"><span>${fl(b)} <b>${b.n}</b>${S.champ[b.w]==b.id?' 🏆':''}</span>${btn('ren',b.id,'✏️ Zmień')}</div>`}<small>${NAT[b.nat][1]}, ${W[b.w]}, ${ST[b.st]}, ${b.age} lat, bilans ${rec(b)} (KO ${b.ko||0})<br>Wzrost ${b.cm} cm, waga ${b.kg} kg<br>Umiejętności ${b.s}, popularność ${b.pop}</small>`;
+const info=b=>`${edit==b.id?`<input id="nm" maxlength="30" aria-label="Nazwa boksera" value="${b.n}">${btn('save',b.id,'Zapisz nazwę','go')}`:`<div class="row"><span>${fl(b)} ${b.star?'⭐ ':''}<b>${b.n}</b>${S.champ[b.w]==b.id?' 🏆':''}</span>${btn('ren',b.id,'✏️ Zmień')}</div>`}<small>${NAT[b.nat][1]}, ${W[b.w]}, ${ST[b.st]}, ${b.age} lat, bilans ${rec(b)} (KO ${b.ko||0})<br>Wzrost ${b.cm} cm, waga ${b.kg} kg<br>Umiejętności ${b.s}, popularność ${b.pop}</small>`;
 const busy=id=>S.card.some(f=>f.a==id||f.b==id);
 
-function cost(){const v=V[S.venue];let c=v[2]+S.promo.reduce((t,i)=>t+P[i][1],S.host?25000:0),pur=0;S.card.forEach(f=>{const m=f.title?1.5:1;pur+=(by(f.a).pay+by(f.b).pay)*m});return{v:v[2],p:c-v[2],pur,all:c+pur}}
+function cost(){const v=V[S.venue];let c=v[2]+S.promo.reduce((t,i)=>t+P[i][1],S.host?25000:0),pur=0;S.card.forEach(f=>{const m=f.title?1.5:1;pur+=(by(f.a).pay+by(f.b).pay)*m});const org=S.card.length*2000;return{v:v[2],p:c-v[2],pur,org,all:c+pur+org}}
 function hype(){return S.card.reduce((t,f)=>{const a=by(f.a),b=by(f.b),close=1-Math.abs(a.s-b.s)/100;return t+(a.pop+b.pop)*close*(f.title?1.6:1)*(isRiv(f)?1.4:1)},0)}
-function forecast(){const boost=1+S.promo.reduce((t,i)=>t+P[i][2],S.up[2]*.08+.12*S.card.flatMap(x=>[x.a,x.b]).filter(id=>by(id).nat==S.host).length),h=hype(),ideal=30+h/4+S.rep;
-const demand=(h*14+S.fans*.25+S.rep*20)*boost*Math.exp(1-S.price/ideal);
+const tired=()=>{const g=S.week-(S.last??-9);return g<=1?.65:g==2?.85:1};
+function forecast(luck=1){const boost=1+S.promo.reduce((t,i)=>t+P[i][2],S.up[2]*.08+.12*S.card.flatMap(x=>[x.a,x.b]).filter(id=>by(id).nat==S.host).length),h=hype(),ideal=40+h/6+S.rep;
+const demand=(h*6+S.fans*.3+S.rep*15)*boost*Math.exp(2*(1-S.price/ideal))*tired()*luck;
 const seats=Math.min(V[S.venue][1],Math.round(demand*(S.tv>1?.85:1)));
-let tv=TV[S.tv][2]*(.3+S.rep/100+h/600);if(S.tv==3)tv=Math.round(h*h*boost*(.3+S.rep/100)*.12)*TV[3][1];
-return{seats,tickets:seats*S.price,tv,merch:seats*12}}
+let tv=TV[S.tv][2]*(.3+S.rep/100+h/600);if(S.tv==3)tv=Math.round(h*h*boost*(.3+S.rep/100)*.07)*TV[3][1];
+return{seats,tickets:seats*S.price,tv,merch:seats*6}}
 
-function gala(){const c=cost(),f=forecast(),h=hype();let out='',drama=0;
-S.card.forEach(x=>{const a=by(x.a),b=by(x.b);const adv=(p,q)=>(p.st-q.st+3)%3==1?6:0,pa=a.s+adv(a,b)+R(-18,18),pb=b.s+adv(b,a)+R(-18,18),d=pa-pb;
+function gala(){const c=cost(),f=forecast(R(80,120)/100),h=hype();let out='',drama=0,bon=0;const list=[];S.card.sort((x,y)=>fv(x)-fv(y));
+S.card.forEach(x=>{const a=by(x.a),b=by(x.b);let rd=12;const side=q=>`${fl(q)}<br><b>${q.n}</b><br><small>${rec(q)}</small>`,pa0=side(a),pb0=side(b);const adv=(p,q)=>(p.st-q.st+3)%3==1?6:0,pa=a.s+adv(a,b)+R(-18,18),pb=b.s+adv(b,a)+R(-18,18),d=pa-pb;
 let txt;if(Math.abs(d)<3){a.D++;b.D++;a.streak=b.streak=0;txt=`${a.n} i ${b.n}: remis`;if(x.title&&S.champ[a.w]){const o=S.champ[a.w]==a.id?b:a,r=S.belts[a.w][0];if(r)r.def.push({w:S.week,vs:o.id,n:o.n,draw:1});txt+=' 🏆 Mistrz zachował pas'}drama+=2}else{const win=d>0?a:b,los=d>0?b:a,ko=Math.abs(d)>16||Math.random()<(win.st==0?.35:.1);
-win.W++;los.L++;win.ko=(win.ko||0)+(ko?1:0);win.streak=(win.streak||0)+1;los.streak=0;win.pop=cl(win.pop+R(3,7)+(ko?3:0));los.pop=cl(los.pop-R(0,4));win.s=cl(win.s+R(0,3));
-txt=`<b>${win.n}</b> pokonał: ${los.n} (${ko?'KO w '+R(1,12)+'. rundzie':'na punkty'})`;drama+=ko?3:1;
+win.W++;bon+=Math.round(win.pay*.3*(x.title?1.5:1));los.L++;win.ko=(win.ko||0)+(ko?1:0);win.streak=(win.streak||0)+1;los.streak=0;win.pop=cl(win.pop+R(3,7)+(ko?3:0));los.pop=cl(los.pop-R(0,4));win.s=cl(win.s+R(0,3));
+txt=`<b>${win.n}</b> pokonał: ${los.n} (${ko?'KO w '+(rd=R(3,12))+'. rundzie':'na punkty'})`;drama+=ko?3:1;
 if(ko&&Math.random()<.6)los.hurt=Math.max(1,R(3,8)-S.up[1]);
 if(x.title){belt(a.w,win,los);S.champ[a.w]=win.id;txt+=' 🏆 Nowy lub obroniony tytuł'}}
 if(Math.abs(d)<8&&!isRiv(x)){S.riv.push(key(x));txt+=' 🔥 Rodzi się rywalizacja'}
 S.res[key(x)]={w:S.week,win:Math.abs(d)<3?0:(d>0?a:b).id};
 const hh=S.h2h[key(x)]??={d:0},wid=S.res[key(x)].win;if(wid)hh[wid]=(hh[wid]||0)+1;else hh.d++;
-[a,b].forEach(q=>{q.left--;q.hurt=Math.max(q.hurt,R(2,3))});out+=`<p>${txt}</p>`});
-const inc=f.tickets+f.tv+f.merch,profit=inc-c.all;S.cash+=profit;
+[a,b].forEach(q=>{q.left--;q.hurt=Math.max(q.hurt,R(2,3))});out+=`<p>${txt}</p>`;const wid2=S.res[key(x)].win;
+list.push({a:pa0,b:pb0,title:x.title,lines:[1,Math.ceil(rd/2),rd-1].map(r=>{const q=wid2&&Math.random()<.65?by(wid2):Math.random()<.5?a:b;return'Runda '+r+': '+q.n+' '+HIT[R(0,HIT.length-1)]+'.'}).concat('🔔 '+txt)})});
+const inc=f.tickets+f.tv+f.merch,gross=inc-c.all-bon,tax=gross>0?Math.round(gross*.19):0,profit=gross-tax;S.cash+=profit;S.last=S.week;
 const gain=Math.round(cl(h/70+drama/2+(f.seats/V[S.venue][1]>.8?2:0)-(f.seats/V[S.venue][1]<.3?5:0),-6,9));
 S.rep=cl(S.rep+gain);S.fans+=Math.round(f.seats*.3+f.tv/300+drama*50);
-report=`<div class="c"><h3>Raport z gali</h3>${out}<p>Widzowie: ${f.seats} z ${V[S.venue][1]}<br>Bilety: ${zl(f.tickets)}<br>Transmisja: ${zl(f.tv)}<br>Gadżety: ${zl(f.merch)}<br>Gaże: −${zl(c.pur)}<br>Hala: −${zl(c.v)}<br>Reklama i wyjazd: −${zl(c.p)}</p><h3>Wynik: ${zl(profit)}</h3><small>Prestiż ${gain>=0?'+':''}${gain}</small></div>`;
-S.hist.unshift({w:S.week,p:profit,v:f.seats,h:S.host});S.hist.length=Math.min(S.hist.length,30);S.card=[];S.promo=[];week()}
+report=`<div class="c"><h3>Raport z gali</h3>${out}<p>Widzowie: ${f.seats} z ${V[S.venue][1]}<br>Bilety: ${zl(f.tickets)}<br>Transmisja: ${zl(f.tv)}<br>Gadżety: ${zl(f.merch)}<br>Gaże: −${zl(c.pur)}<br>Hala: −${zl(c.v)}<br>Reklama i wyjazd: −${zl(c.p)}<br>Organizacja i sędziowie: −${zl(c.org)}<br>Premie za wygrane: −${zl(bon)}<br>Podatek 19%: −${zl(tax)}</p><h3>Wynik: ${zl(profit)}</h3><small>Prestiż ${gain>=0?'+':''}${gain}</small></div>`;
+S.hist.unshift({w:S.week,p:profit,v:f.seats,h:S.host});S.hist.length=Math.min(S.hist.length,30);S.card=[];S.promo=[];week();show={i:0,list,msg};sub=0}
 
 function week(){S.week++;let inc=0;S.sp.forEach(s=>{inc+=SP[s.i][2];s.t--});S.sp=S.sp.filter(s=>s.t>0);
-const costs=5000+S.list.length*600+S.up.reduce((a,b)=>a+b,0)*1500+Math.round(S.loan*.02);if(S.ev===null&&Math.random()<.35)S.ev=R(0,EV.length-1);S.cash+=inc-costs;
+const costs=6000+S.list.length*900+S.list.filter(b=>b.star).length*3000+S.up.reduce((a,b)=>a+b,0)*1500+Math.round(S.loan*.02);if(S.ev===null&&Math.random()<.35)S.ev=R(0,EV.length-1);S.cash+=inc-costs;
 S.list.forEach(b=>{if(b.hurt)b.hurt--;if(S.week%52==0){b.age++;if(b.age>33)b.s=cl(b.s-R(1,5))}});
 S.list.forEach(b=>{if(S.renew&&b.left<=0){const c=fair(b);if(S.cash>=c){S.cash-=c;b.pay=c;b.left=3;msg+=b.n+': kontrakt odnowiony (−'+zl(c)+'). '}}});
 S.list.filter(b=>b.left<=0).forEach(b=>{b.left=0;S.list.splice(S.list.indexOf(b),1);S.free.unshift(b);if(S.champ[b.w]==b.id){const r=S.belts[b.w][0];if(r&&r.end==null){r.end=S.week;r.vac=1}S.champ[b.w]=null}msg+=b.n+': kontrakt wygasł. '});
+{const w=R(0,2);if(Math.random()<.2&&S.stars.filter(b=>b.w==w).length<4)S.stars.push(star(w))}
 if(Math.random()<.5){S.free.push(boxer(R(0,2)));if(S.free.length>12)S.free.shift()}
 msg+=`Tydzień ${S.week}: sponsorzy +${zl(inc)}, koszty −${zl(costs)}.`;save()}
 
@@ -127,7 +137,10 @@ if(Math.random()>chance)return msg=b.n+' odrzuca ofertę. Zaproponuj więcej alb
 S.cash-=bonus;b.pay=pay;b.left=n;if(!by(id)){S.free.splice(S.free.indexOf(b),1);S.list.push(b)}msg=b.n+' podpisał kontrakt na '+n+' walk.'}
 
 const acts={
-tab:i=>{tab=+i;report=''},
+tab:i=>{tab=+i;report='';show=null},
+next:()=>{if(++show.i>=show.list.length){msg=show.msg;show=null}},
+skip:()=>{msg=show.msg;show=null},
+star:id=>{const b=S.stars.find(x=>x.id==id),pay=fair(b);if(S.rep<25)return msg='Gwiazda podpisze kontrakt dopiero przy prestiżu 25.';if(S.cash<pay*2)return msg='Brakuje pieniędzy na premię za podpis.';S.cash-=pay*2;b.pay=pay;b.left=3;S.stars.splice(S.stars.indexOf(b),1);S.list.push(b);msg='⭐ '+b.n+' dołącza do federacji!'},
 sign:id=>sign(+id,+$('m'+id).value,+$('k'+id).value),
 add:()=>{const a=by($('fa').value),b=by($('fb').value);if(!a||!b||a==b||a.w!=b.w)return msg='Wybierz dwóch różnych zawodników z tej samej wagi.';
 if(S.card.length>=6)return msg='Gala mieści najwyżej 6 walk.';
@@ -136,7 +149,7 @@ if(t&&S.card.some(f=>f.title&&by(f.a).w==a.w))return msg='Na jednej gali może b
 S.card.push({a:a.id,b:b.id,title:t})},
 del:i=>S.card.splice(i,1),
 promo:i=>{i=+i;const k=S.promo.indexOf(i);k<0?S.promo.push(i):S.promo.splice(k,1)},
-run:()=>{if(!S.card.length)return msg='Dodaj przynajmniej jedną walkę.';if(S.cash<cost().v+cost().p)return msg='Nie stać Cię na halę i reklamę. Weź kredyt lub ogranicz wydatki.';gala();scrollTo(0,0)},
+run:()=>{if(!S.card.length)return msg='Dodaj przynajmniej jedną walkę.';if(S.tv==2&&S.rep<30||S.tv==3&&S.rep<50)return msg='Ta transmisja wymaga większego prestiżu.';if(S.cash<cost().v+cost().p)return msg='Nie stać Cię na halę i reklamę. Weź kredyt lub ogranicz wydatki.';gala();scrollTo(0,0)},
 week:()=>{S.card=[];week()},
 sp:i=>{S.sp.push({i:+i,t:SP[i][3]})},
 loan:()=>{if(S.loan>=300000)return msg='Bank nie da więcej.';S.loan+=50000;S.cash+=50000},
@@ -148,7 +161,7 @@ sub:i=>{sub=+i},
 rem:k=>{const[a,b]=k.split('-').map(by);if(!a||!b||a.hurt||b.hurt||busy(a.id)||busy(b.id))return msg='Ten rewanż nie jest teraz możliwy.';if(S.card.length>=6)return msg='Gala mieści najwyżej 6 walk.';S.card.push({a:a.id,b:b.id,title:isTitle(a,b)});msg='Rewanż dodany do karty.'},
 wt:i=>{wt=+i;edit=0},
 ren:id=>{edit=+id},
-save:id=>{const b=by(id)||S.free.find(x=>x.id==id),n=$('nm').value.replace(/[<>&"]/g,'').trim();if(!n)return msg='Wpisz nazwę boksera.';b.n=n;b.own=1;edit=0},
+save:id=>{const b=by(id)||S.free.find(x=>x.id==id)||S.stars.find(x=>x.id==id),n=$('nm').value.replace(/[<>&"]/g,'').trim();if(!n)return msg='Wpisz nazwę boksera.';b.n=n;b.own=1;edit=0},
 train:id=>{const b=by(id),c=b.s*150;if(S.cash<c)return msg='Brakuje pieniędzy na trening.';S.cash-=c;const g=R(0,2)+S.up[0];b.s=cl(b.s+g);b.tr=S.week;msg=b.n+': umiejętności +'+g+'.'},
 up:i=>{const c=UP[i][2]*(S.up[i]+1);if(S.up[i]>=3||S.cash<c)return msg='Brakuje pieniędzy.';S.cash-=c;S.up[i]++},
 ev:k=>{const o=EV[S.ev][k];S.cash+=o[1];S.rep=cl(S.rep+o[2]);S.fans=Math.max(0,S.fans+o[3]);S.ev=null},
@@ -169,11 +182,12 @@ const bar=`<div style="display:flex;gap:6px;margin-top:8px">${['Układanie gali'
 if(sub)return report+bar+rivals();
 return report+bar+`<h2>Ułóż galę</h2><div class="c">Czerwony narożnik<select id="fa">${o}</select>Niebieski narożnik<select id="fb">${o}</select><div id="pv" style="margin-bottom:8px" aria-live="polite"></div><label><input type="checkbox" id="ft" style="width:auto"> Walka o pas (gaże ×1,5)</label><br>${btn('add',0,'Dodaj walkę')} ${btn('auto',0,'Dobierz automatycznie')}</div>
 ${S.card.map((x,i)=>{const a=by(x.a),b=by(x.b);return`<div class="c vs"><div>${fl(a)} #${place(a)}<br><b>${a.n}</b><br><small>${rec(a)}</small></div><div>${x.title?'🏆':'vs'}<br><small>${W[a.w]}${isRiv(x)?' 🔥':''}</small><br>${btn('del',i,'Usuń')}</div><div>${fl(b)} #${place(b)}<br><b>${b.n}</b><br><small>${rec(b)}</small></div><small style="grid-column:1/-1">${duel(a,b)}</small></div>`}).join('')}
-<div class="c">Kraj gali${sel('host',NAT.map(n=>n[0]+' '+n[1]),S.host)}<small>Zagranica kosztuje 25 000 zł. Każdy bokser z kraju gali zwiększa zainteresowanie.</small><br>Hala${sel('venue',V.map(v=>`${v[0]}, ${v[1]} miejsc, ${zl(v[2])}`),S.venue)}Cena biletu (zł)<input type="number" min="10" max="2000" data-s="price" value="${S.price}">Transmisja${sel('tv',TV.map((t,i)=>t[0]+(i==3?' (60 zł za dostęp)':'')),S.tv)}</div>
+<div class="c">Kraj gali${sel('host',NAT.map(n=>n[0]+' '+n[1]),S.host)}<small>Zagranica kosztuje 25 000 zł. Każdy bokser z kraju gali zwiększa zainteresowanie.</small><br>Hala${sel('venue',V.map(v=>`${v[0]}, ${v[1]} miejsc, ${zl(v[2])}`),S.venue)}Cena biletu (zł)<input type="number" min="10" max="2000" data-s="price" value="${S.price}">Transmisja${sel('tv',TV.map((t,i)=>t[0]+(i==3?' (60 zł za dostęp, prestiż 50)':i==2?' (prestiż 30)':'')),S.tv)}</div>
 <h2>Promocja i reklama</h2>${P.map((p,i)=>`<div class="c row"><span>${p[0]}<br><small>${zl(p[1])}, zainteresowanie +${Math.round(p[2]*100)}%</small></span>${btn('promo',i,S.promo.includes(i)?'✓ Kupione':'Kup',S.promo.includes(i)?'go':'')}</div>`).join('')}
-<div class="c">Prognoza: ${S.card.length?f.seats+' widzów<br>Przychód ok. '+zl(f.tickets+f.tv+f.merch):'dodaj walki'}<br>Koszty: ${zl(c.all)}<br>${btn('run',0,'Rozpocznij galę','go')} ${btn('week',0,'Pomiń tydzień')}</div>`},
+<div class="c">${S.card.length?(()=>{const lo=forecast(.8),hi=forecast(1.2),net=x=>{const g=x.tickets+x.tv+x.merch-c.all-c.pur*.15;return g>0?g*.81:g};return`<b>Prognoza zysku: od ${zl(net(lo))} do ${zl(net(hi))}</b><br>Widzowie: ${lo.seats}–${hi.seats}<br><small>Gaże ${zl(c.pur)}, hala ${zl(c.v)}, organizacja ${zl(c.org)}, reklama i wyjazd ${zl(c.p)}. Do tego premie za wygrane i podatek.</small>`})():'Dodaj walki, żeby zobaczyć prognozę.'}${tired()<1?'<br>⚠️ Kibice są zmęczeni częstymi galami: zainteresowanie −'+Math.round((1-tired())*100)+'%. Odczekaj.':''}<br>${btn('run',0,'Rozpocznij galę','go')} ${btn('week',0,'Pomiń tydzień')}</div>`},
 ()=>`<div style="position:sticky;top:env(safe-area-inset-top,0px);display:flex;gap:6px;background:var(--bg);padding:8px 0;z-index:2">${W.map((w,i)=>`<button style="flex:1" class="${i==wt?'go':''}" data-a="wt" data-v="${i}" aria-pressed="${i==wt}">${w} (${S.list.filter(b=>b.w==i).length})</button>`).join('')}</div><div class="c">${btn('renew',0,'Automatyczne odnawianie: '+(S.renew?'włączone':'wyłączone'),S.renew?'go':'')}<br><small>Po ostatniej walce nowy kontrakt na 3 walki po stawce rynkowej, jeśli starczy pieniędzy na premię.</small></div><h2>Twoi zawodnicy</h2>${byW(S.list.filter(b=>b.w==wt),b=>`<div class="c">${info(b)}<br><small>Gaża ${zl(b.pay)}, zostało walk: ${b.left}${b.hurt?', 🩹 przerwa '+b.hurt+' tyg.':''}</small><br>${btn('train',b.id,b.tr==S.week?'Trenował w tym tygodniu':'Trening '+zl(b.s*150),'',b.tr==S.week||b.hurt>0)}${b.left<2?offer(b):''}</div>`)}
-<h2>Wolni zawodnicy</h2><div class="c">Skaut szuka w kraju<select id="sc">${NAT.map((n,i)=>`<option value="${i}" ${i==S.scout?'selected':''}>${n[0]} ${n[1]}</option>`).join('')}</select>${btn('scout',0,'Wyślij skauta (20 000 zł)')}<br><small>Style: Puncher bije Twardziela, Twardziel Technika, Technik Punchera.</small></div>${byW(S.free.filter(b=>b.w==wt),b=>`<div class="c">${info(b)}${offer(b)}</div>`)}`,
+`,
+()=>wbar([...S.stars,...S.free])+`<h2>⭐ Gwiazdy boksu</h2>${S.stars.filter(b=>b.w==wt).map(b=>`<div class="c" style="border:2px solid var(--gold)">${info(b)}<br><small>Gaża ${zl(fair(b))} za walkę, premia za podpis ${zl(fair(b)*2)}. Wymagany prestiż 25.</small><br>${btn('star',b.id,S.rep<25?'Potrzebny prestiż 25':'Zakontraktuj na 3 walki','go',S.rep<25||S.cash<fair(b)*2)}</div>`).join('')||'<div class="c"><small>Brak wolnej gwiazdy w tej wadze. Zajrzyj za kilka tygodni.</small></div>'}<h2>Wolni zawodnicy</h2><div class="c">Skaut szuka w kraju<select id="sc">${NAT.map((n,i)=>`<option value="${i}" ${i==S.scout?'selected':''}>${n[0]} ${n[1]}</option>`).join('')}</select>${btn('scout',0,'Wyślij skauta (20 000 zł)')}<br><small>Style: Puncher bije Twardziela, Twardziel Technika, Technik Punchera.</small></div>${byW(S.free.filter(b=>b.w==wt),b=>`<div class="c">${info(b)}${offer(b)}</div>`)}`,
 ()=>`<h2>Sponsorzy</h2>${SP.map((s,i)=>{const on=S.sp.find(x=>x.i==i);return`<div class="c row"><span><b>${s[0]}</b><br><small>${zl(s[2])} tygodniowo przez ${s[3]} tyg., wymagany prestiż ${s[1]}</small></span>${btn('sp',i,on?'Jeszcze '+on.t+' tyg.':'Podpisz','',on||S.rep<s[1])}</div>`}).join('')}
 <h2>Bank</h2><div class="c">Dług: ${zl(S.loan)}<br><small>Odsetki 2% tygodniowo</small><br>${btn('loan',0,'Weź 50 000 zł')} ${btn('pay',0,'Spłać 50 000 zł')}</div>`,
 ()=>beltView()+`${W.map((w,i)=>`<h2>Waga ${w.toLowerCase()}</h2><div class="c">${ranking(i).map((b,k)=>`<div class="row"><span>${k+1}. ${fl(b)} ${b.n}${S.champ[i]==b.id?' 🏆':''}</span><small>${rec(b)}</small></div>`).join('')||'Podpisz zawodników w tej wadze.'}</div>`).join('')}${btn('reset',0,ask?'Na pewno? Kasuje zapis':'Zacznij od nowa')}`,
@@ -182,9 +196,9 @@ ${S.card.map((x,i)=>{const a=by(x.a),b=by(x.b);return`<div class="c vs"><div>${f
 <h2>Historia gal</h2><div class="c">${S.hist.map(h=>`<div class="row"><span>Tydz. ${h.w}, ${h.v} widzów</span><b>${zl(h.p)}</b></div>`).join('')||'Zorganizuj pierwszą galę, a pojawi się tutaj.'}</div>`
 ];
 function draw(){GO.forEach((g,i)=>{if(!S.done.includes(i)&&g[1]()){S.done.push(i);S.cash+=g[2];msg+=' Cel zrealizowany: '+g[0]+' (+'+zl(g[2])+').'}});const ev=S.ev===null?'':`<div class="c" style="border:2px solid var(--gold)"><b>${EV[S.ev][0]}</b><br>${btn('ev',1,EV[S.ev][1][0])} ${btn('ev',2,EV[S.ev][2][0])}</div>`;save();$('h').innerHTML=`<h1>Federacja Bokserska</h1><div class="stats"><span>💰 ${zl(S.cash)}</span><span>⭐ Prestiż ${S.rep}</span><span>👥 ${S.fans.toLocaleString('pl-PL')}</span><span>Tydz. ${S.week}</span></div>`;
-$('m').innerHTML=(msg?`<div class="c" role="status">${msg}</div>`:'')+ev+views[tab]();
-$('n').innerHTML=['Gala','Zawodnicy','Biznes','Ranking','Firma'].map((t,i)=>btn('tab',i,t,i==tab?'on':'')).join('');showPv()}
-document.addEventListener('click',e=>{const t=e.target.closest('button[data-a]');if(!t)return;const y=scrollY,a=t.dataset.a;msg='';if(a!='reset')ask=false;acts[a](t.dataset.v);save();draw();scrollTo(0,a=='run'||a=='tab'||a=='wt'||a=='sub'?0:y)});
+$('m').innerHTML=show?fightView():(msg?`<div class="c" role="status">${msg}</div>`:'')+ev+views[tab]();
+$('n').innerHTML=[...'Gala,Zawodnicy,Rynek,Biznes,Ranking,Firma'.split(',')].map((t,i)=>btn('tab',i,t,i==tab?'on':'')).join('');showPv()}
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-a]');if(!t)return;const y=scrollY,a=t.dataset.a;msg='';if(a!='reset')ask=false;acts[a](t.dataset.v);save();draw();scrollTo(0,a=='run'||a=='next'||a=='skip'||a=='tab'||a=='wt'||a=='sub'?0:y)});
 document.addEventListener('change',e=>{const k=e.target.dataset.s;if(e.target.id=='fa'||e.target.id=='fb')showPv();if(!k)return;S[k]=k=='price'?cl(+e.target.value||10,10,2000):+e.target.value;const a=$('fa').value,b=$('fb').value,y=scrollY;save();draw();$('fa').value=a;$('fb').value=b;showPv();scrollTo(0,y)});
 load();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
